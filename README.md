@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Cisco Training Phases — Full-stack labs
 
 Three independent full-stack applications built from the supplied training briefs. Each folder contains its own Python/FastAPI backend and React/Vite frontend.
@@ -47,3 +48,8 @@ python -m pytest -q
 - These are educational modular-monolith labs, not production network-monitoring or commerce platforms.
 - NetPulse does not ping real devices. It records user-managed device states only.
 - The APIs intentionally preserve the documented endpoint paths, status codes and validation behavior.
+=======
+# Cisco Training Projects
+
+Three independent full-stack training projects: CommerceHub layered architecture, CommerceHub SOLID/design patterns, and NetPulse network monitoring.
+>>>>>>> e7517a107ac3153e4548d90da92dd23bad5dbea6
