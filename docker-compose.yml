@@ -1,0 +1,77 @@
+services:
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports: ["5173:5173"]
+    environment:
+      - VITE_MONOLITH_API=http://localhost:8005
+      - VITE_MICROSERVICES_API=http://localhost:8000
+    depends_on: [monolith, gateway]
+
+  monolith:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: uvicorn backend.monolith.main:app --host 0.0.0.0 --port 8005
+    ports: ["8005:8005"]
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-local-development-secret}
+      - DB_PATH=/data/monolith.db
+    volumes: ["./data:/data"]
+
+  auth:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: uvicorn backend.services.auth.main:app --host 0.0.0.0 --port 8001
+    ports: ["8001:8001"]
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-local-development-secret}
+      - DB_PATH=/data/auth.db
+    volumes: ["./data:/data"]
+
+  products:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: uvicorn backend.services.products.main:app --host 0.0.0.0 --port 8002
+    ports: ["8002:8002"]
+    environment:
+      - DB_PATH=/data/products.db
+    volumes: ["./data:/data"]
+
+  payments:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: uvicorn backend.services.payments.main:app --host 0.0.0.0 --port 8004
+    ports: ["8004:8004"]
+
+  orders:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: uvicorn backend.services.orders.main:app --host 0.0.0.0 --port 8003
+    ports: ["8003:8003"]
+    environment:
+      - DB_PATH=/data/orders.db
+      - PRODUCTS_URL=http://products:8002
+      - PAYMENTS_URL=http://payments:8004
+    volumes: ["./data:/data"]
+    depends_on: [products, payments]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: uvicorn backend.gateway.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    environment:
+      - AUTH_URL=http://auth:8001
+      - PRODUCTS_URL=http://products:8002
+      - ORDERS_URL=http://orders:8003
+      - PAYMENTS_URL=http://payments:8004
+    depends_on: [auth, products, orders, payments]
