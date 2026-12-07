@@ -42,7 +42,10 @@ def configure_logging() -> None:
     if not app_logger.handlers:
         handler = logging.StreamHandler(sys.stdout)
         handler.setFormatter(ProcessorFormatter(
-            processor=structlog.processors.JSONRenderer(),
+            processors=[
+                ProcessorFormatter.remove_processors_meta,
+                structlog.processors.JSONRenderer(),
+            ],
             foreign_pre_chain=pre_chain,
         ))
         app_logger.addHandler(handler)
