@@ -1,0 +1,6 @@
+from typing import Protocol
+from app.models import OrderResponse
+
+class OrderRepository(Protocol):
+    def save(self, order: OrderResponse) -> OrderResponse: ...
+    def list_all(self) -> list[OrderResponse]: ...
