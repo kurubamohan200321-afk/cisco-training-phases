@@ -1,6 +1,10 @@
-from functools import lru_cache
-from app.repositories.device_repository import InMemoryDeviceRepository
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+from app.db.database import get_session
+from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
 from app.services.device_service import DeviceService
-@lru_cache(maxsize=1)
-def get_repository(): return InMemoryDeviceRepository()
-def get_service(): return DeviceService(get_repository())
+
+
+def get_service(session: Session = Depends(get_session, scope="function")) -> DeviceService:
+    return DeviceService(SQLAlchemyDeviceRepository(session))
